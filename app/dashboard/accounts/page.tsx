@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { AccountForm } from "@/app/dashboard/accounts/_components/account-form";
 import { formatCents, sumCents } from "@/lib/money";
 import { createClient } from "@/lib/supabase/server";
@@ -86,42 +88,47 @@ export default async function AccountsPage() {
           ) : (
             <ul aria-label="Your accounts" className="mt-6 space-y-4">
               {accounts.map((account) => (
-                <li
-                  key={account.id}
-                  className="rounded-2xl border border-line bg-background/60 p-5"
-                >
-                  <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                    <div>
-                      <h3 className="font-semibold">{account.account_name}</h3>
-                      <p className="mt-1 text-sm text-muted">
-                        {titleCase(account.account_type)}
-                      </p>
+                <li key={account.id}>
+                  <Link
+                    href={`/dashboard/accounts/${account.id}`}
+                    aria-label={`View ${account.account_name} account`}
+                    className="group block cursor-pointer rounded-2xl border border-line bg-background/60 p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-accent/50 hover:bg-background hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transform-none"
+                  >
+                    <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                      <div>
+                        <h3 className="font-semibold group-hover:text-accent">
+                          {account.account_name}
+                        </h3>
+                        <p className="mt-1 text-sm text-muted">
+                          {titleCase(account.account_type)}
+                        </p>
+                      </div>
+                      <div className="sm:text-right">
+                        <p className="text-xl font-semibold">
+                          {formatCents(
+                            sumCents([
+                              account.opening_balance_cents,
+                              ...account.transactions.map(
+                                (transaction) => transaction.amount_cents,
+                              ),
+                            ]),
+                          )}
+                        </p>
+                        <p className="mt-1 text-xs font-medium text-muted">
+                          Current balance
+                        </p>
+                        <p className="mt-1 text-xs text-muted">
+                          Opening balance as of{" "}
+                          <time dateTime={account.opening_balance_as_of}>
+                            {formatDate(account.opening_balance_as_of)}
+                          </time>
+                        </p>
+                      </div>
                     </div>
-                    <div className="sm:text-right">
-                      <p className="text-xl font-semibold">
-                        {formatCents(
-                          sumCents([
-                            account.opening_balance_cents,
-                            ...account.transactions.map(
-                              (transaction) => transaction.amount_cents,
-                            ),
-                          ]),
-                        )}
-                      </p>
-                      <p className="mt-1 text-xs font-medium text-muted">
-                        Current balance
-                      </p>
-                      <p className="mt-1 text-xs text-muted">
-                        Opening balance as of{" "}
-                        <time dateTime={account.opening_balance_as_of}>
-                          {formatDate(account.opening_balance_as_of)}
-                        </time>
-                      </p>
-                    </div>
-                  </div>
-                  <p className="mt-4 inline-flex rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold text-foreground">
-                    {titleCase(account.opening_balance_status)}
-                  </p>
+                    <p className="mt-4 inline-flex rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold text-foreground">
+                      {titleCase(account.opening_balance_status)}
+                    </p>
+                  </Link>
                 </li>
               ))}
             </ul>

@@ -89,6 +89,20 @@ describe("AccountsPage", () => {
         name: "Everyday Checking",
       }),
     ).toBeInTheDocument();
+    const checkingLink = within(accounts[0]).getByRole("link", {
+      name: "View Everyday Checking account",
+    });
+
+    expect(checkingLink).toHaveAttribute(
+      "href",
+      "/dashboard/accounts/account-1",
+    );
+    expect(
+      within(checkingLink).getByRole("heading", {
+        name: "Everyday Checking",
+      }),
+    ).toBeInTheDocument();
+    expect(within(checkingLink).getByText("$180.95")).toBeInTheDocument();
     expect(within(accounts[0]).getByText("Checking")).toBeInTheDocument();
     expect(within(accounts[0]).getByText("$180.95")).toBeInTheDocument();
     expect(
@@ -105,6 +119,20 @@ describe("AccountsPage", () => {
         name: "Emergency Savings",
       }),
     ).toBeInTheDocument();
+    const savingsLink = within(accounts[1]).getByRole("link", {
+      name: "View Emergency Savings account",
+    });
+
+    expect(savingsLink).toHaveAttribute(
+      "href",
+      "/dashboard/accounts/account-2",
+    );
+    expect(
+      within(savingsLink).getByRole("heading", {
+        name: "Emergency Savings",
+      }),
+    ).toBeInTheDocument();
+    expect(within(savingsLink).getByText("$2,500.00")).toBeInTheDocument();
     expect(within(accounts[1]).getByText("$2,500.00")).toBeInTheDocument();
     expect(within(accounts[1]).getByText("Verified")).toBeInTheDocument();
   });

@@ -12,12 +12,23 @@ type TransactionAccount = {
   name: string;
 };
 
+type TransactionFormProps =
+  | {
+      accounts: TransactionAccount[];
+      selectedAccount?: never;
+    }
+  | {
+      accounts?: never;
+      selectedAccount: TransactionAccount;
+    };
+
 export function TransactionForm({
   accounts,
-}: {
-  accounts: TransactionAccount[];
-}) {
-  const hasAccounts = accounts.length > 0;
+  selectedAccount,
+}: TransactionFormProps) {
+  const availableAccounts = accounts ?? [];
+  const hasAccounts =
+    selectedAccount !== undefined || availableAccounts.length > 0;
   const initialState: CreateTransactionState = {
     error: null,
     success: null,
@@ -33,28 +44,38 @@ export function TransactionForm({
       aria-label="Create a transaction"
       className="mt-6 space-y-5"
     >
-      <div>
-        <label htmlFor="accountId" className="text-sm font-semibold">
-          Account
-        </label>
-        <select
-          id="accountId"
-          name="accountId"
-          required
-          disabled={!hasAccounts}
-          defaultValue=""
-          className="mt-2 min-h-12 w-full rounded-xl border border-line bg-surface px-4 text-base outline-none transition focus:border-accent focus:ring-3 focus:ring-accent-soft disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          <option value="" disabled>
-            Select an account
-          </option>
-          {accounts.map((account) => (
-            <option key={account.id} value={account.id}>
-              {account.name}
+      {selectedAccount ? (
+        <div>
+          <p className="text-sm font-semibold">Account</p>
+          <p className="mt-2 rounded-xl border border-line bg-surface-muted/50 px-4 py-3 text-base">
+            {selectedAccount.name}
+          </p>
+          <input type="hidden" name="accountId" value={selectedAccount.id} />
+        </div>
+      ) : (
+        <div>
+          <label htmlFor="accountId" className="text-sm font-semibold">
+            Account
+          </label>
+          <select
+            id="accountId"
+            name="accountId"
+            required
+            disabled={!hasAccounts}
+            defaultValue=""
+            className="mt-2 min-h-12 w-full rounded-xl border border-line bg-surface px-4 text-base outline-none transition focus:border-accent focus:ring-3 focus:ring-accent-soft disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            <option value="" disabled>
+              Select an account
             </option>
-          ))}
-        </select>
-      </div>
+            {availableAccounts.map((account) => (
+              <option key={account.id} value={account.id}>
+                {account.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
 
       <div>
         <label htmlFor="transactionType" className="text-sm font-semibold">

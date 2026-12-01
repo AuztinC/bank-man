@@ -105,6 +105,33 @@ describe("TransactionForm", () => {
     ).toBeInTheDocument();
   });
 
+  it("locks transaction creation to a selected account", () => {
+    render(
+      <TransactionForm
+        selectedAccount={{
+          id: "11111111-1111-4111-8111-111111111111",
+          name: "Everyday Checking",
+        }}
+      />,
+    );
+
+    const form = screen.getByRole("form", { name: "Create a transaction" });
+    const accountId = form.querySelector('input[name="accountId"]');
+
+    expect(within(form).getByText("Everyday Checking")).toBeInTheDocument();
+    expect(
+      within(form).queryByRole("combobox", { name: "Account" }),
+    ).not.toBeInTheDocument();
+    expect(accountId).toHaveAttribute("type", "hidden");
+    expect(accountId).toHaveAttribute(
+      "value",
+      "11111111-1111-4111-8111-111111111111",
+    );
+    expect(
+      within(form).getByRole("button", { name: "Create transaction" }),
+    ).toBeEnabled();
+  });
+
   it("announces validation and database errors", () => {
     useActionStateMock.mockReturnValue([
       { error: "Transaction amount must be greater than zero.", success: null },
