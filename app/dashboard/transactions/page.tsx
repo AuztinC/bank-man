@@ -1,4 +1,5 @@
 import { TransactionForm } from "@/app/dashboard/transactions/_components/transaction-form";
+import { getBusinessDate } from "@/lib/dates";
 import { formatCents } from "@/lib/money";
 import { createClient } from "@/lib/supabase/server";
 
@@ -29,6 +30,7 @@ function formatDate(value: string): string {
 }
 
 export default async function TransactionsPage() {
+  const maxTransactionDate = getBusinessDate();
   let accounts: AccountRow[] = [];
   let transactions: TransactionRow[] = [];
   let accountLoadFailed = false;
@@ -190,6 +192,7 @@ export default async function TransactionsPage() {
               id: account.id,
               name: account.account_name,
             }))}
+            maxTransactionDate={maxTransactionDate}
           />
         </section>
       </div>

@@ -119,11 +119,41 @@ describe("parseTransactionInput", () => {
 
   it("accepts a valid leap-day transaction date", () => {
     expect(
-      parseTransactionInput({
-        ...validTransaction,
-        transactionDate: "2028-02-29",
-      }).transactionDate,
+      parseTransactionInput(
+        {
+          ...validTransaction,
+          transactionDate: "2028-02-29",
+        },
+        { today: "2028-02-29" },
+      ).transactionDate,
     ).toBe("2028-02-29");
+  });
+
+  it("accepts a transaction dated today", () => {
+    expect(
+      parseTransactionInput(
+        { ...validTransaction, transactionDate: "2026-12-01" },
+        { today: "2026-12-01" },
+      ).transactionDate,
+    ).toBe("2026-12-01");
+  });
+
+  it("accepts a transaction dated before today", () => {
+    expect(
+      parseTransactionInput(
+        { ...validTransaction, transactionDate: "2026-11-30" },
+        { today: "2026-12-01" },
+      ).transactionDate,
+    ).toBe("2026-11-30");
+  });
+
+  it("rejects a manually submitted future transaction", () => {
+    expect(() =>
+      parseTransactionInput(
+        { ...validTransaction, transactionDate: "2026-12-02" },
+        { today: "2026-12-01" },
+      ),
+    ).toThrow("Transaction date cannot be in the future.");
   });
 
   it("accepts a description at the maximum length", () => {

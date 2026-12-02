@@ -21,6 +21,7 @@ const accounts = [
   { id: "account-1", name: "Everyday Checking" },
   { id: "account-2", name: "Emergency Savings" },
 ];
+const maxTransactionDate = "2026-12-01";
 
 describe("TransactionForm", () => {
   beforeEach(() => {
@@ -33,7 +34,12 @@ describe("TransactionForm", () => {
   });
 
   it("renders the fields expected by transaction validation", () => {
-    render(<TransactionForm accounts={accounts} />);
+    render(
+      <TransactionForm
+        accounts={accounts}
+        maxTransactionDate={maxTransactionDate}
+      />,
+    );
 
     const form = screen.getByRole("form", { name: "Create a transaction" });
     const account = within(form).getByRole("combobox", { name: "Account" });
@@ -72,6 +78,7 @@ describe("TransactionForm", () => {
 
     expect(transactionDate).toHaveAttribute("name", "transactionDate");
     expect(transactionDate).toHaveAttribute("type", "date");
+    expect(transactionDate).toHaveAttribute("max", "2026-12-01");
     expect(transactionDate).toBeRequired();
 
     expect(description).toHaveAttribute("name", "description");
@@ -88,7 +95,9 @@ describe("TransactionForm", () => {
   });
 
   it("prevents submission when there are no accounts", () => {
-    render(<TransactionForm accounts={[]} />);
+    render(
+      <TransactionForm accounts={[]} maxTransactionDate={maxTransactionDate} />,
+    );
 
     const form = screen.getByRole("form", { name: "Create a transaction" });
 
@@ -108,6 +117,7 @@ describe("TransactionForm", () => {
   it("locks transaction creation to a selected account", () => {
     render(
       <TransactionForm
+        maxTransactionDate={maxTransactionDate}
         selectedAccount={{
           id: "11111111-1111-4111-8111-111111111111",
           name: "Everyday Checking",
@@ -139,7 +149,12 @@ describe("TransactionForm", () => {
       false,
     ]);
 
-    render(<TransactionForm accounts={accounts} />);
+    render(
+      <TransactionForm
+        accounts={accounts}
+        maxTransactionDate={maxTransactionDate}
+      />,
+    );
 
     expect(screen.getByRole("alert")).toHaveTextContent(
       "Transaction amount must be greater than zero.",
@@ -153,7 +168,12 @@ describe("TransactionForm", () => {
       false,
     ]);
 
-    render(<TransactionForm accounts={accounts} />);
+    render(
+      <TransactionForm
+        accounts={accounts}
+        maxTransactionDate={maxTransactionDate}
+      />,
+    );
 
     expect(screen.getByRole("status")).toHaveTextContent(
       "Transaction created.",
@@ -167,7 +187,12 @@ describe("TransactionForm", () => {
       true,
     ]);
 
-    render(<TransactionForm accounts={accounts} />);
+    render(
+      <TransactionForm
+        accounts={accounts}
+        maxTransactionDate={maxTransactionDate}
+      />,
+    );
 
     expect(
       screen.getByRole("button", { name: "Creating transaction…" }),

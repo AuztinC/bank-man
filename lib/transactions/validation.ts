@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { getBusinessDate } from "../dates";
 import { parseUsdToCents } from "../money";
 
 const transactionTypes = ["income", "expense"] as const;
@@ -50,33 +51,51 @@ const notesSchema = z.preprocess((value) => {
   return value;
 }, z.string().max(1_000, "Notes must be 1,000 characters or fewer.").nullable());
 
-const transactionInputSchema = z
-  .object({
-    accountId: z.uuid({ error: "Select a valid account." }),
-    transactionType: z.preprocess(
-      (value) =>
-        typeof value === "string" ? value.trim().toLowerCase() : value,
-      z.enum(transactionTypes, {
-        error: "Select a valid transaction type.",
-      }),
-    ),
-    amount: amountSchema,
-    transactionDate: z.iso.date(),
-    description: z
-      .string()
-      .trim()
-      .min(1, "Transaction must have a description.")
-      .max(200, "Description must be 200 characters or fewer."),
-    notes: notesSchema,
-  })
-  .transform(({ amount, transactionType, ...transaction }) => ({
-    ...transaction,
-    transactionType,
-    amountCents: transactionType === "expense" ? -amount : amount,
-  }));
+function createTransactionInputSchema(today: string) {
+  return z
+    .object({
+      accountId: z.uuid({ error: "Select a valid account." }),
+      transactionType: z.preprocess(
+        (value) =>
+          typeof value === "string" ? value.trim().toLowerCase() : value,
+        z.enum(transactionTypes, {
+          error: "Select a valid transaction type.",
+        }),
+      ),
+      amount: amountSchema,
+      transactionDate: z.iso.date(),
+      description: z
+        .string()
+        .trim()
+        .min(1, "Transaction must have a description.")
+        .max(200, "Description must be 200 characters or fewer."),
+      notes: notesSchema,
+    })
+    .superRefine((transaction, context) => {
+      if (transaction.transactionDate > today) {
+        context.addIssue({
+          code: "custom",
+          message: "Transaction date cannot be in the future.",
+          path: ["transactionDate"],
+        });
+      }
+    })
+    .transform(({ amount, transactionType, ...transaction }) => ({
+      ...transaction,
+      transactionType,
+      amountCents: transactionType === "expense" ? -amount : amount,
+    }));
+}
 
-export type TransactionInput = z.infer<typeof transactionInputSchema>;
+export type TransactionInput = z.infer<
+  ReturnType<typeof createTransactionInputSchema>
+>;
 
-export function parseTransactionInput(input: unknown): TransactionInput {
-  return transactionInputSchema.parse(input);
+export function parseTransactionInput(
+  input: unknown,
+  options: { today?: string } = {},
+): TransactionInput {
+  const today = z.iso.date().parse(options.today ?? getBusinessDate());
+
+  return createTransactionInputSchema(today).parse(input);
 }

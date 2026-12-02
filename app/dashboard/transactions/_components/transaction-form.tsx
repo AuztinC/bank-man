@@ -12,7 +12,9 @@ type TransactionAccount = {
   name: string;
 };
 
-type TransactionFormProps =
+type TransactionFormProps = {
+  maxTransactionDate: string;
+} & (
   | {
       accounts: TransactionAccount[];
       selectedAccount?: never;
@@ -20,10 +22,12 @@ type TransactionFormProps =
   | {
       accounts?: never;
       selectedAccount: TransactionAccount;
-    };
+    }
+);
 
 export function TransactionForm({
   accounts,
+  maxTransactionDate,
   selectedAccount,
 }: TransactionFormProps) {
   const availableAccounts = accounts ?? [];
@@ -120,6 +124,7 @@ export function TransactionForm({
           id="transactionDate"
           name="transactionDate"
           type="date"
+          max={maxTransactionDate}
           required
           className="mt-2 min-h-12 w-full rounded-xl border border-line bg-surface px-4 text-base outline-none transition focus:border-accent focus:ring-3 focus:ring-accent-soft"
         />
