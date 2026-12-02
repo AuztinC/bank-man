@@ -109,6 +109,7 @@ export async function createTransaction(
 
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/accounts");
+  revalidatePath(`/dashboard/accounts/${transaction.accountId}`);
   revalidatePath("/dashboard/transactions");
 
   return {

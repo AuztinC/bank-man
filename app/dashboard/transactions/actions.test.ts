@@ -208,9 +208,12 @@ describe("createTransaction", () => {
   it("revalidates every route affected by a new transaction", async () => {
     await createTransaction(initialState, createValidFormData());
 
-    expect(revalidatePathMock).toHaveBeenCalledTimes(3);
+    expect(revalidatePathMock).toHaveBeenCalledTimes(4);
     expect(revalidatePathMock).toHaveBeenCalledWith("/dashboard");
     expect(revalidatePathMock).toHaveBeenCalledWith("/dashboard/accounts");
+    expect(revalidatePathMock).toHaveBeenCalledWith(
+      "/dashboard/accounts/11111111-1111-4111-8111-111111111111",
+    );
     expect(revalidatePathMock).toHaveBeenCalledWith("/dashboard/transactions");
   });
 

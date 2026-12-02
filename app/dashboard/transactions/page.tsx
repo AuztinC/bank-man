@@ -15,8 +15,16 @@ type TransactionRow = {
   transaction_date: string;
   description: string;
   notes: string | null;
-  accounts: { account_name: string }[];
+  accounts: { account_name: string } | { account_name: string }[] | null;
 };
+
+function getAccountName(transaction: TransactionRow): string {
+  if (Array.isArray(transaction.accounts)) {
+    return transaction.accounts[0]?.account_name ?? "Unknown account";
+  }
+
+  return transaction.accounts?.account_name ?? "Unknown account";
+}
 
 function titleCase(value: string): string {
   return value.charAt(0).toUpperCase() + value.slice(1);
@@ -146,8 +154,7 @@ export default async function TransactionsPage() {
                         )}
                       </th>
                       <td className="px-3 py-4 text-muted">
-                        {transaction.accounts[0]?.account_name ??
-                          "Unknown account"}
+                        {getAccountName(transaction)}
                       </td>
                       <td className="px-3 py-4 text-muted">
                         <time dateTime={transaction.transaction_date}>

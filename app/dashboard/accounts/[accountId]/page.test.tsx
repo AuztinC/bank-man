@@ -114,6 +114,44 @@ describe("AccountDetailPage", () => {
     expect(within(statistics).getByText("2")).toBeInTheDocument();
   });
 
+  it("shows a negative current balance without clamping it to zero", async () => {
+    maybeSingleMock.mockResolvedValue({
+      data: {
+        id: "11111111-1111-4111-8111-111111111111",
+        account_name: "Everyday Checking",
+        account_type: "checking",
+        currency: "USD",
+        opening_balance_cents: 0,
+        opening_balance_as_of: "2026-11-01",
+        opening_balance_status: "unverified",
+        transactions: [
+          {
+            id: "transaction-1",
+            transaction_type: "expense",
+            amount_cents: -4_250,
+            transaction_date: "2026-11-19",
+            description: "Groceries",
+            notes: null,
+            created_at: "2026-11-19T12:00:00Z",
+          },
+        ],
+      },
+      error: null,
+    });
+
+    render(await AccountDetailPage({ params }));
+
+    const currentBalance = screen
+      .getByText("Current balance")
+      .closest("article");
+
+    expect(currentBalance).not.toBeNull();
+    expect(within(currentBalance!).getByText("-$42.50")).toBeInTheDocument();
+    expect(
+      within(currentBalance!).queryByText("$0.00"),
+    ).not.toBeInTheDocument();
+  });
+
   it("locks the transaction form to the selected account", async () => {
     render(await AccountDetailPage({ params }));
 
@@ -136,7 +174,7 @@ describe("AccountDetailPage", () => {
     });
     const rows = within(table).getAllByRole("row");
 
-    expect(rows).toHaveLength(3);
+    expect(rows).toHaveLength(4);
     expect(within(rows[1]).getByText("Groceries")).toBeInTheDocument();
     expect(within(rows[1]).getByText("Weekly shop")).toBeInTheDocument();
     expect(within(rows[1]).getByText("Expense")).toBeInTheDocument();
@@ -149,16 +187,24 @@ describe("AccountDetailPage", () => {
     expect(within(rows[2]).getByText("Paycheck")).toBeInTheDocument();
     expect(within(rows[2]).getByText("Income")).toBeInTheDocument();
     expect(within(rows[2]).getByText("+$50.00")).toBeInTheDocument();
+
+    expect(within(rows[3]).getByText("Opening balance")).toBeInTheDocument();
+    expect(within(rows[3]).getByText("Unverified")).toBeInTheDocument();
+    expect(within(rows[3]).getByText("+$100.00")).toBeInTheDocument();
+    expect(within(rows[3]).getByText("November 1, 2026")).toHaveAttribute(
+      "datetime",
+      "2026-11-01",
+    );
   });
 
-  it("shows a useful empty transaction state", async () => {
+  it("shows a zero opening balance before any transactions exist", async () => {
     maybeSingleMock.mockResolvedValue({
       data: {
         id: "11111111-1111-4111-8111-111111111111",
         account_name: "Everyday Checking",
         account_type: "checking",
         currency: "USD",
-        opening_balance_cents: 10_000,
+        opening_balance_cents: 0,
         opening_balance_as_of: "2026-11-01",
         opening_balance_status: "unverified",
         transactions: [],
@@ -168,14 +214,43 @@ describe("AccountDetailPage", () => {
 
     render(await AccountDetailPage({ params }));
 
+    const table = screen.getByRole("table", {
+      name: "Account transactions",
+    });
+    const rows = within(table).getAllByRole("row");
+
+    expect(rows).toHaveLength(2);
+    expect(within(rows[1]).getByText("Opening balance")).toBeInTheDocument();
+    expect(within(rows[1]).getByText("$0.00")).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: "No transactions yet" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        "Create the first transaction for this account to start its history.",
-      ),
-    ).toBeInTheDocument();
+      screen.queryByRole("heading", { name: "No transactions yet" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("preserves the sign of a negative opening balance", async () => {
+    maybeSingleMock.mockResolvedValue({
+      data: {
+        id: "11111111-1111-4111-8111-111111111111",
+        account_name: "Everyday Checking",
+        account_type: "checking",
+        currency: "USD",
+        opening_balance_cents: -10_000,
+        opening_balance_as_of: "2026-11-01",
+        opening_balance_status: "verified",
+        transactions: [],
+      },
+      error: null,
+    });
+
+    render(await AccountDetailPage({ params }));
+
+    const table = screen.getByRole("table", {
+      name: "Account transactions",
+    });
+    const openingBalanceRow = within(table).getAllByRole("row")[1];
+
+    expect(within(openingBalanceRow).getByText("-$100.00")).toBeInTheDocument();
+    expect(within(openingBalanceRow).getByText("Verified")).toBeInTheDocument();
   });
 
   it("renders not found when the account is missing or inaccessible", async () => {

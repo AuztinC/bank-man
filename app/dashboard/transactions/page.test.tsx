@@ -139,7 +139,7 @@ describe("TransactionsPage", () => {
           transaction_date: "2026-11-19",
           description: "Groceries",
           notes: "Weekly shop",
-          accounts: [{ account_name: "Everyday Checking" }],
+          accounts: { account_name: "Everyday Checking" },
         },
         {
           id: "transaction-2",
@@ -148,7 +148,7 @@ describe("TransactionsPage", () => {
           transaction_date: "2026-11-18",
           description: "Paycheck",
           notes: null,
-          accounts: [{ account_name: "Everyday Checking" }],
+          accounts: { account_name: "Everyday Checking" },
         },
       ],
       error: null,
@@ -170,6 +170,27 @@ describe("TransactionsPage", () => {
       "2026-11-19",
     );
     expect(within(rows[2]).getByText("+$1,000.00")).toBeInTheDocument();
+  });
+
+  it("falls back safely when a transaction has no related account", async () => {
+    transactionCreatedOrderMock.mockResolvedValue({
+      data: [
+        {
+          id: "transaction-1",
+          transaction_type: "expense",
+          amount_cents: -4_250,
+          transaction_date: "2026-11-19",
+          description: "Groceries",
+          notes: null,
+          accounts: null,
+        },
+      ],
+      error: null,
+    });
+
+    render(await TransactionsPage());
+
+    expect(screen.getByText("Unknown account")).toBeInTheDocument();
   });
 
   it("shows a useful empty transaction state", async () => {

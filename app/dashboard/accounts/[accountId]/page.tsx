@@ -139,74 +139,79 @@ export default async function AccountDetailPage({
           Account transactions
         </h2>
         <p className="mt-1 text-sm text-muted">
-          Income and expenses for this account, newest first.
+          Account history, newest first.
         </p>
 
-        {transactions.length === 0 ? (
-          <div className="mt-6 rounded-2xl border border-dashed border-line bg-surface-muted/50 p-6">
-            <h3 className="font-semibold">No transactions yet</h3>
-            <p className="mt-2 text-sm leading-6 text-muted">
-              Create the first transaction for this account to start its
-              history.
-            </p>
-          </div>
-        ) : (
-          <div className="mt-6 overflow-x-auto">
-            <table
-              aria-label="Account transactions"
-              className="w-full min-w-144 border-collapse text-left text-sm"
-            >
-              <thead>
-                <tr className="border-b border-line text-xs text-muted">
-                  <th scope="col" className="px-3 py-3 font-semibold">
-                    Description
+        <div className="mt-6 overflow-x-auto">
+          <table
+            aria-label="Account transactions"
+            className="w-full min-w-144 border-collapse text-left text-sm"
+          >
+            <thead>
+              <tr className="border-b border-line text-xs text-muted">
+                <th scope="col" className="px-3 py-3 font-semibold">
+                  Description
+                </th>
+                <th scope="col" className="px-3 py-3 font-semibold">
+                  Date
+                </th>
+                <th scope="col" className="px-3 py-3 font-semibold">
+                  Type
+                </th>
+                <th scope="col" className="px-3 py-3 text-right font-semibold">
+                  Amount
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {transactions.map((transaction) => (
+                <tr
+                  key={transaction.id}
+                  className="border-b border-line/70 last:border-b-0"
+                >
+                  <th scope="row" className="px-3 py-4 font-semibold">
+                    {transaction.description}
+                    {transaction.notes && (
+                      <span className="mt-1 block text-xs font-normal text-muted">
+                        {transaction.notes}
+                      </span>
+                    )}
                   </th>
-                  <th scope="col" className="px-3 py-3 font-semibold">
-                    Date
-                  </th>
-                  <th scope="col" className="px-3 py-3 font-semibold">
-                    Type
-                  </th>
-                  <th
-                    scope="col"
-                    className="px-3 py-3 text-right font-semibold"
-                  >
-                    Amount
-                  </th>
+                  <td className="px-3 py-4 text-muted">
+                    <time dateTime={transaction.transaction_date}>
+                      {formatDate(transaction.transaction_date)}
+                    </time>
+                  </td>
+                  <td className="px-3 py-4 text-muted">
+                    {titleCase(transaction.transaction_type)}
+                  </td>
+                  <td className="px-3 py-4 text-right font-semibold tabular-nums">
+                    {transaction.amount_cents > 0 ? "+" : ""}
+                    {formatCents(transaction.amount_cents)}
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                {transactions.map((transaction) => (
-                  <tr
-                    key={transaction.id}
-                    className="border-b border-line/70 last:border-b-0"
-                  >
-                    <th scope="row" className="px-3 py-4 font-semibold">
-                      {transaction.description}
-                      {transaction.notes && (
-                        <span className="mt-1 block text-xs font-normal text-muted">
-                          {transaction.notes}
-                        </span>
-                      )}
-                    </th>
-                    <td className="px-3 py-4 text-muted">
-                      <time dateTime={transaction.transaction_date}>
-                        {formatDate(transaction.transaction_date)}
-                      </time>
-                    </td>
-                    <td className="px-3 py-4 text-muted">
-                      {titleCase(transaction.transaction_type)}
-                    </td>
-                    <td className="px-3 py-4 text-right font-semibold tabular-nums">
-                      {transaction.amount_cents > 0 ? "+" : ""}
-                      {formatCents(transaction.amount_cents)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+              ))}
+              <tr className="border-b border-line/70 last:border-b-0">
+                <th scope="row" className="px-3 py-4 font-semibold">
+                  Account opened
+                  <span className="mt-1 block text-xs font-normal text-muted">
+                    {titleCase(account.opening_balance_status)}
+                  </span>
+                </th>
+                <td className="px-3 py-4 text-muted">
+                  <time dateTime={account.opening_balance_as_of}>
+                    {formatDate(account.opening_balance_as_of)}
+                  </time>
+                </td>
+                <td className="px-3 py-4 text-muted">Opening balance</td>
+                <td className="px-3 py-4 text-right font-semibold tabular-nums">
+                  {account.opening_balance_cents > 0 ? "+" : ""}
+                  {formatCents(account.opening_balance_cents)}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </section>
 
       <section

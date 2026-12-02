@@ -137,6 +137,30 @@ describe("AccountsPage", () => {
     expect(within(accounts[1]).getByText("Verified")).toBeInTheDocument();
   });
 
+  it("shows a negative current balance without clamping it to zero", async () => {
+    orderMock.mockResolvedValue({
+      data: [
+        {
+          id: "account-1",
+          account_name: "Everyday Checking",
+          account_type: "checking",
+          currency: "USD",
+          opening_balance_cents: 0,
+          opening_balance_as_of: "2026-11-13",
+          opening_balance_status: "unverified",
+          transactions: [{ amount_cents: -4_250 }],
+        },
+      ],
+      error: null,
+    });
+
+    render(await AccountsPage());
+
+    const account = screen.getByRole("listitem");
+    expect(within(account).getByText("-$42.50")).toBeInTheDocument();
+    expect(within(account).queryByText("$0.00")).not.toBeInTheDocument();
+  });
+
   it("shows a useful empty state", async () => {
     render(await AccountsPage());
 
