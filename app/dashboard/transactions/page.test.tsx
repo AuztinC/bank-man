@@ -4,18 +4,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import TransactionsPage from "@/app/dashboard/transactions/page";
 
 const {
-  accountIsMock,
-  accountOrderMock,
-  accountSelectMock,
   createClientMock,
   fromMock,
   transactionCreatedOrderMock,
   transactionDateOrderMock,
   transactionSelectMock,
 } = vi.hoisted(() => ({
-  accountIsMock: vi.fn(),
-  accountOrderMock: vi.fn(),
-  accountSelectMock: vi.fn(),
   createClientMock: vi.fn(),
   fromMock: vi.fn(),
   transactionCreatedOrderMock: vi.fn(),
@@ -31,9 +25,6 @@ describe("TransactionsPage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
 
-    accountOrderMock.mockResolvedValue({ data: [], error: null });
-    accountIsMock.mockReturnValue({ order: accountOrderMock });
-    accountSelectMock.mockReturnValue({ is: accountIsMock });
     transactionCreatedOrderMock.mockResolvedValue({ data: [], error: null });
     transactionDateOrderMock.mockReturnValue({
       order: transactionCreatedOrderMock,
@@ -41,77 +32,25 @@ describe("TransactionsPage", () => {
     transactionSelectMock.mockReturnValue({
       order: transactionDateOrderMock,
     });
-    fromMock.mockImplementation((table: string) =>
-      table === "accounts"
-        ? { select: accountSelectMock }
-        : { select: transactionSelectMock },
-    );
+    fromMock.mockReturnValue({ select: transactionSelectMock });
     createClientMock.mockResolvedValue({ from: fromMock });
   });
 
-  it("loads active accounts using only the fields needed by the form", async () => {
-    render(await TransactionsPage());
-
-    expect(fromMock).toHaveBeenCalledWith("accounts");
-    expect(accountSelectMock).toHaveBeenCalledWith("id, account_name");
-    expect(accountIsMock).toHaveBeenCalledWith("archived_at", null);
-    expect(accountOrderMock).toHaveBeenCalledWith("account_name", {
-      ascending: true,
-    });
-  });
-
-  it("introduces transaction management and includes the creation form", async () => {
+  it("introduces transaction history without a global creation form", async () => {
     render(await TransactionsPage());
 
     expect(
       screen.getByRole("heading", { level: 1, name: "Transactions" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { level: 2, name: "Create a transaction" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("form", { name: "Create a transaction" }),
-    ).toBeInTheDocument();
-  });
-
-  it("maps active accounts into the account selector", async () => {
-    accountOrderMock.mockResolvedValue({
-      data: [
-        { id: "account-1", account_name: "Everyday Checking" },
-        { id: "account-2", account_name: "Emergency Savings" },
-      ],
-      error: null,
-    });
-
-    render(await TransactionsPage());
-
-    const account = screen.getByRole("combobox", { name: "Account" });
-
-    expect(
-      within(account).getByRole("option", { name: "Everyday Checking" }),
-    ).toHaveAttribute("value", "account-1");
-    expect(
-      within(account).getByRole("option", { name: "Emergency Savings" }),
-    ).toHaveAttribute("value", "account-2");
-  });
-
-  it("shows a safe loading error and prevents transaction creation", async () => {
-    accountOrderMock.mockResolvedValue({
-      data: null,
-      error: new Error("relation public.accounts does not exist"),
-    });
-
-    render(await TransactionsPage());
-
-    expect(screen.getByRole("alert")).toHaveTextContent(
-      "We couldn't load your accounts. Please try again.",
-    );
-    expect(
-      screen.queryByText("relation public.accounts does not exist"),
+      screen.queryByRole("form", { name: "Create a transaction" }),
     ).not.toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Create transaction" }),
-    ).toBeDisabled();
+      screen.getByRole("link", {
+        name: "Choose an account to add a transaction",
+      }),
+    ).toHaveAttribute("href", "/dashboard/accounts");
+    expect(fromMock).not.toHaveBeenCalledWith("accounts");
   });
 
   it("loads transactions newest first with their account names", async () => {
